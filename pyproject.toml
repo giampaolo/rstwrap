@@ -39,7 +39,7 @@ rstwrap = "rstwrap:main"
 
 [dependency-groups]
 test = ["docutils", "pytest", "pytest-instafail", "pytest-xdist"]
-lint = ["black", "build", "ruff", "toml-sort", "twine", "validate-pyproject"]
+lint = ["black==26.12.0", "build", "ruff==0.17.6", "toml-sort==0.26.0", "twine", "validate-pyproject"]
 dev = [
     { include-group = "lint" },
     { include-group = "test" },
