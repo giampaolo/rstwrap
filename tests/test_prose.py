@@ -117,13 +117,12 @@ class TestProseParagraphs(BaseTest):
         # A single source line wider than WIDTH with an unsplittable
         # token in the middle: the tool wraps around the token, leaves
         # the token line over-width, and every other line fits WIDTH.
+        url = "https://example.com/" + "x" * 120
         src = (
             "This paragraph has plenty of wrappable prose around a"
-            " very long inline hyperlink"
-            " `label <https://example.com/"
-            + ("x" * 120)
-            + ">`_ and then continues with more plain words that"
-            " should be wrapped normally.\n"
+            f" very long inline hyperlink `label <{url}>`_ and then"
+            " continues with more plain words that should be wrapped"
+            " normally.\n"
         )
         out = self.wrap(src)
         assert out != src  # did wrap (not verbatim passthrough)

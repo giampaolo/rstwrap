@@ -18,10 +18,10 @@ jobs:
         python-version: "3.13"
     - name: Run tests
       run: |
-        pip install .[test]
+        pip install uv
+        make venv
         make test-parallel
     - name: Run linters
       run: |
-        pip install .[lint]
         make lint-all
         make lint-release

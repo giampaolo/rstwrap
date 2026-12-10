@@ -203,12 +203,12 @@ class TestListItems(BaseTest):
         # Single-line bullet wider than WIDTH with an unsplittable
         # token in the middle: the tool wraps around the token, leaves
         # the token line over-width, and every other line fits WIDTH.
+        url = "https://example.com/" + "x" * 120
         src = (
             "* I care about psutil code being fully compliant so I"
-            " added a `make install-git-hooks <https://example.com/"
-            + ("x" * 120)
-            + ")>`__ hook and then lots more words that should be"
-            " wrapped at the target width just fine.\n"
+            f" added a `make install-git-hooks <{url})>`__ hook and"
+            " then lots more words that should be wrapped at the"
+            " target width just fine.\n"
         )
         out = self.wrap(src)
         assert out != src  # did wrap (not verbatim passthrough)

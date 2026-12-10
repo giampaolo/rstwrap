@@ -1,20 +1,38 @@
+# Everything runs from .venv, so run `make venv` first (requires uv).
+# To use a specific Python version: `make venv PYTHON=python3.13`.
+
+VENV ?= $(CURDIR)/.venv
 PYTHON = python3
 ARGS =
+GROUP = dev
+
+# put the venv first in PATH
+export PATH := $(VENV)/bin:$(PATH)
+
+# Require .venv, else we'd silently use the system python3. (.DEFAULT is
+# what bash completion runs.)
+ifeq ($(shell test -d "$(VENV)" && echo 1),)
+ifneq ($(filter-out .DEFAULT venv clean help,$(MAKECMDGOALS)),)
+$(error $(VENV) is missing, run `make venv` first)
+endif
+endif
 
 .DEFAULT_GOAL := help
+.PHONY: venv
 
 # =====================================================================
 # Install
 # =====================================================================
 
 clean:  ## Remove all build/temp files.
-	@rm -rfv `find . \
+	@rm -rfv `find . -name .venv -prune -o \( \
 		-type d -name __pycache__ \
 		-o -type f -name \*.pyc \
 		-o -type f -name \*.pyo \
 		-o -type f -name \*.bak \
 		-o -type f -name \*.orig \
-		-o -type f -name \*.rej`
+		-o -type f -name \*.rej \
+		\) -print`
 	@rm -rfv \
 		*.egg-info \
 		.coverage \
@@ -24,18 +42,9 @@ clean:  ## Remove all build/temp files.
 		dist/ \
 		htmlcov/
 
-install:  ## Install in editable + user mode
-	$(PYTHON) -m pip uninstall -y rstwrap 2>/dev/null || true
-	$(PYTHON) -m pip install -e . --user
-	$(MAKE) _check-editable
-
-_check-editable:  ## Assert installed rstwrap resolves inside this repo.
-	@$(PYTHON) -c "import rstwrap, pathlib; \
-		here = pathlib.Path('$(CURDIR)').resolve(); \
-		mod = pathlib.Path(rstwrap.__file__).resolve(); \
-		ok = here in mod.parents; \
-		print('editable OK:' if ok else 'STALE INSTALLATION:', mod); \
-		raise SystemExit(0 if ok else 1)"
+venv:  ## Create .venv if missing, install all deps (or GROUP=lint|test).
+	test -d "$(VENV)" || uv venv --python $(PYTHON) --no-managed-python "$(VENV)"
+	uv pip install --python "$(VENV)" --upgrade --group $(GROUP) --editable .
 
 # =====================================================================
 # Tests
