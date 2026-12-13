@@ -18,29 +18,36 @@ endif
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: venv
+.PHONY: clean venv
 
 # =====================================================================
 # Install
 # =====================================================================
 
-clean:  ## Remove all build/temp files.
-	@rm -rfv `find . -name .venv -prune -o \( \
-		-type d -name __pycache__ \
-		-o -type f -name \*.pyc \
-		-o -type f -name \*.pyo \
-		-o -type f -name \*.bak \
-		-o -type f -name \*.orig \
-		-o -type f -name \*.rej \
-		\) -print`
-	@rm -rfv \
+clean:  ## Remove build and temp files.
+	@# generic
+	@rm -rfv -- \
 		*.egg-info \
 		.coverage \
 		.pytest_cache \
 		.ruff_cache/ \
 		build/ \
 		dist/ \
-		htmlcov/
+		docs/_build/ \
+		htmlcov/ \
+		pytest-cache-files* \
+		wheelhouse
+	@find . -path './.*' -prune -o \( \
+		-type d -name __pycache__ \
+		-o -type f \( \
+			-name '*.bak' \
+			-o -name '*.orig' \
+			-o -name '*.pyd' \
+			-o -name '*.rej' \
+			-o -name '*.so' \
+			-o -name '*~' \
+		\) \
+	\) -prune -exec rm -rfv -- {} +
 
 venv:  ## Create .venv if missing, install all deps (or GROUP=lint|test).
 	test -d "$(VENV)" || uv venv --python $(PYTHON) --no-managed-python "$(VENV)"
